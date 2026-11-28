@@ -82,11 +82,6 @@
         </button>
       </div>
     </header>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          <span data-i18n="printPdf">Save PDF</span>
-        </button>
-      </div>
-    </header>
 
     <div class="workspace">
 
@@ -246,7 +241,13 @@
               <input type="url" class="field-input" id="qrUrl" placeholder="https://instagram.com/yourshop" />
             </div>
             <div class="field-wrap">
-              <label class="field-label" data-i18n="promoLabel">Next-Order Promo</label>
+              <div class="field-label-row">
+                <label class="field-label" data-i18n="promoLabel">Next-Order Promo</label>
+                <label class="inline-check">
+                  <input type="checkbox" id="showPromo" checked />
+                  <span data-i18n="enablePromo">Enable</span>
+                </label>
+              </div>
               <input type="text" class="field-input" id="promoNote" placeholder="VIP10 for 10% off!" />
             </div>
           </div>

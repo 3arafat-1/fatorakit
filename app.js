@@ -38,6 +38,7 @@ const I18N = {
     discountLabel: 'Discount',
     qrUrlLabel: 'QR Link (Instagram / WhatsApp)',
     promoLabel: 'Next-Order Promo',
+    enablePromo: 'Active',
     footerNoteLabel: 'Thank You Note',
     showStampLabel: 'Stamp',
     invoiceHeading: 'INVOICE',
@@ -100,6 +101,7 @@ const I18N = {
     discountLabel: 'الخصم',
     qrUrlLabel: 'رابط QR (إنستغرام / واتساب)',
     promoLabel: 'عرض للطلب القادم',
+    enablePromo: 'تفعيل',
     footerNoteLabel: 'رسالة شكر',
     showStampLabel: 'ختم',
     invoiceHeading: 'فاتورة',
@@ -229,6 +231,7 @@ function save() {
       currency: $('currency').value,
       qrUrl: $('qrUrl').value,
       promoNote: $('promoNote').value,
+      showPromo: $('showPromo').checked,
       footerNote: $('footerNote').value,
       showStamp: $('showStamp').checked,
       lang, theme, template, color, logoUrl,
@@ -246,6 +249,7 @@ function load() {
     if (p.currency)    $('currency').value    = p.currency;
     if (p.qrUrl)       $('qrUrl').value       = p.qrUrl;
     if (p.promoNote)   $('promoNote').value   = p.promoNote;
+    if (typeof p.showPromo === 'boolean') $('showPromo').checked = p.showPromo;
     if (p.footerNote)  $('footerNote').value  = p.footerNote;
     if (typeof p.showStamp === 'boolean') $('showStamp').checked = p.showStamp;
     if (p.lang     === 'ar' || p.lang === 'en') lang = p.lang;
@@ -340,9 +344,10 @@ function renderPreview() {
   $('prevDeliveryRow').style.display  = del>0  ? '' : 'none';
   $('prevDiscountRow').style.display  = disc>0 ? '' : 'none';
 
+  const promoEnabled = $('showPromo').checked;
   const promo = $('promoNote').value.trim();
   $('prevPromoText').textContent = promo;
-  $('prevPromoBox').hidden = !promo;
+  $('prevPromoBox').hidden = !promoEnabled || !promo;
 
   const qrVal = $('qrUrl').value.trim();
   if (qrVal) {
@@ -361,7 +366,8 @@ function buildWA() {
   const customer= $('customerName').value.trim();
   const address = $('customerAddress').value.trim();
   const payment = $('paymentInfo').value.trim();
-  const promo   = $('promoNote').value.trim();
+  const promoEnabled = $('showPromo').checked;
+  const promo   = promoEnabled ? $('promoNote').value.trim() : '';
   const sv      = $('orderStatus').value;
   const stTxt   = {cod:d.statusCod,unpaid:d.statusUnpaid,paid:d.statusPaid}[sv];
   const {sub,del,disc,grand} = totals();
@@ -413,6 +419,7 @@ function init() {
     $(id).addEventListener('input', () => { save(); renderPreview(); });
   });
   $('showStamp').addEventListener('change', () => { save(); renderPreview(); });
+  $('showPromo').addEventListener('change', () => { save(); renderPreview(); });
 
   // template
   document.querySelectorAll('.tpl-pill').forEach(b =>

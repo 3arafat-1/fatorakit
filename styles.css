@@ -170,7 +170,7 @@ html[dir="rtl"] body {
 /* ===================== TOPBAR ===================== */
 .topbar {
   background: var(--sidebar-bg);
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   padding: 0 16px;
   min-height: 60px;
   display: flex;
@@ -180,9 +180,11 @@ html[dir="rtl"] body {
   flex-shrink: 0;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
   overflow-x: auto;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
 }
 
 .topbar::-webkit-scrollbar { display: none; }
@@ -969,10 +971,15 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
   padding: 10px 14px;
   border: 1.5px dashed var(--accent);
   border-radius: 8px;
-  background: rgba(37,99,235,0.05);
+  background: rgba(37,99,235,0.08);
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+[data-theme="dark"] .paper-promo {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: #60a5fa;
 }
 
 .promo-label {
@@ -986,10 +993,37 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
   white-space: nowrap;
 }
 
+[data-theme="dark"] .promo-label {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
 .paper-promo p {
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--p-text);
+}
+
+[data-theme="dark"] .paper-promo p {
+  color: #f8fafc !important;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  text-transform: none;
 }
 
 .paper-footer {
@@ -1230,16 +1264,26 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
   .topbar {
     position: sticky;
     top: 0;
-    padding: env(safe-area-inset-top, 6px) 12px 6px;
+    padding: env(safe-area-inset-top, 8px) 14px 8px;
     height: auto;
-    min-height: 54px;
+    min-height: 56px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    z-index: 100;
-    overflow-x: auto;
-    white-space: nowrap;
+    z-index: 1000;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: scroll !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .template-pills {
