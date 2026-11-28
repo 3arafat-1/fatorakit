@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.25" />
+    </filter>
+  </defs>
+  
+  <!-- Rounded App Background -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+  
+  <!-- Receipt / Invoice Card Graphic -->
+  <g filter="url(#shadow)">
+    <!-- Main Paper Sheet -->
+    <rect x="116" y="96" width="280" height="320" rx="20" fill="#ffffff" />
+    
+    <!-- Top Accent Bar -->
+    <path d="M 116 116 Q 116 96 136 96 L 376 96 Q 396 96 396 116 L 396 132 L 116 132 Z" fill="#2563eb" />
+    
+    <!-- Receipt Lines -->
+    <rect x="156" y="170" width="100" height="18" rx="9" fill="#1e293b" />
+    <rect x="306" y="170" width="50" height="18" rx="9" fill="#94a3b8" />
+    
+    <rect x="156" y="215" width="120" height="12" rx="6" fill="#cbd5e1" />
+    <rect x="316" y="215" width="40" height="12" rx="6" fill="#cbd5e1" />
+    
+    <rect x="156" y="245" width="90" height="12" rx="6" fill="#cbd5e1" />
+    <rect x="316" y="245" width="40" height="12" rx="6" fill="#cbd5e1" />
+    
+    <!-- Dashed Divider -->
+    <line x1="156" y1="285" x2="356" y2="285" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="8 6" />
+    
+    <!-- Total Highlight -->
+    <rect x="156" y="315" width="70" height="16" rx="8" fill="#2563eb" />
+    <rect x="286" y="315" width="70" height="16" rx="8" fill="#10b981" />
+  </g>
+</svg>
