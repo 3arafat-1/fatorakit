@@ -165,6 +165,21 @@ html[dir="rtl"] body { font-family: 'Cairo','Inter',system-ui,sans-serif; }
   white-space: nowrap;
 }
 
+.topbar-mobile-btn {
+  display: none;
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  .topbar-mobile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 .template-pills {
   display: flex;
   background: rgba(255,255,255,0.05);
