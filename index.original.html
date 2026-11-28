@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FatoraKit — Bilingual Invoice & Order Summary Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-badge">FK</span>
+      <div>
+        <h1 data-i18n="appTitle">FatoraKit</h1>
+        <p class="subtitle" data-i18n="appSubtitle">1-Click Invoices &amp; WhatsApp Order Summaries</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="themeToggle" class="btn btn-secondary">🌙 Dark</button>
+      <button type="button" id="langToggle" class="btn btn-secondary">العربية</button>
+      <button type="button" id="copyWhatsappBtn" class="btn btn-secondary" data-i18n="copyWhatsapp">Copy WhatsApp Summary</button>
+      <button type="button" id="printBtn" class="btn btn-primary" data-i18n="printPdf">Save / Print PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Editor -->
+    <section class="editor card no-print">
+      <div class="section-header">
+        <h2 data-i18n="shopDetails">Your Shop / Freelance Info</h2>
+        <span class="hint" data-i18n="autoSaved">Auto-saved</span>
+      </div>
+
+      <!-- Template Style Switcher -->
+      <div class="template-switcher">
+        <span class="color-label" data-i18n="templateLabel">Invoice Style</span>
+        <div class="template-pills" id="templatePills">
+          <button type="button" class="tpl-pill active" data-tpl="modern" data-i18n="tplModern">Modern</button>
+          <button type="button" class="tpl-pill" data-tpl="luxury" data-i18n="tplLuxury">Luxury</button>
+          <button type="button" class="tpl-pill" data-tpl="receipt" data-i18n="tplReceipt">Receipt</button>
+        </div>
+      </div>
+
+      <!-- Brand Customization Bar -->
+      <div class="brand-customizer">
+        <div class="logo-upload-box">
+          <label for="logoInput" class="btn btn-small btn-secondary" data-i18n="uploadLogo">+ Upload Logo</label>
+          <input type="file" id="logoInput" accept="image/*" hidden />
+          <button type="button" id="removeLogoBtn" class="btn-link danger-link" data-i18n="removeLogo" hidden>Remove</button>
+        </div>
+        <div class="color-picker-box">
+          <span class="color-label" data-i18n="brandColor">Brand Color</span>
+          <div class="swatches" id="colorSwatches">
+            <button type="button" class="swatch active" data-color="#2563eb" style="background:#2563eb" aria-label="Blue"></button>
+            <button type="button" class="swatch" data-color="#059669" style="background:#059669" aria-label="Emerald"></button>
+            <button type="button" class="swatch" data-color="#111827" style="background:#111827" aria-label="Midnight"></button>
+            <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" aria-label="Violet"></button>
+            <button type="button" class="swatch" data-color="#e11d48" style="background:#e11d48" aria-label="Rose"></button>
+            <input type="color" id="customColor" value="#2563eb" title="Custom color" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span data-i18n="shopNameLabel">Shop / Business Name</span>
+          <input type="text" id="shopName" placeholder="e.g. Noor Studio" />
+        </label>
+        <label class="field">
+          <span data-i18n="shopPhoneLabel">Phone / WhatsApp</span>
+          <input type="text" id="shopPhone" placeholder="+962 7X XXX XXXX" />
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span data-i18n="cliqLabel">Payment / CliQ Alias</span>
+          <input type="text" id="paymentInfo" placeholder="e.g. CliQ: NOORSHOP" />
+        </label>
+        <label class="field">
+          <span data-i18n="currencyLabel">Currency</span>
+          <select id="currency">
+            <option value="JOD">JOD (د.أ)</option>
+            <option value="USD">USD ($)</option>
+            <option value="SAR">SAR (ر.س)</option>
+            <option value="AED">AED (د.إ)</option>
+            <option value="EGP">EGP (ج.م)</option>
+          </select>
+        </label>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="section-header">
+        <h2 data-i18n="customerOrder">Customer &amp; Invoice</h2>
+        <button type="button" id="newInvoiceBtn" class="btn-link" data-i18n="newInvoice">New Invoice</button>
+      </div>
+
+      <div class="grid-3">
+        <label class="field">
+          <span data-i18n="invoiceNoLabel">Invoice #</span>
+          <input type="text" id="invoiceNo" />
+        </label>
+        <label class="field">
+          <span data-i18n="invoiceDateLabel">Date</span>
+          <input type="date" id="invoiceDate" />
+        </label>
+        <label class="field">
+          <span data-i18n="statusLabel">Payment Status</span>
+          <select id="orderStatus">
+            <option value="cod" data-i18n="statusCod">Cash on Delivery</option>
+            <option value="unpaid" data-i18n="statusUnpaid">Pending / Unpaid</option>
+            <option value="paid" data-i18n="statusPaid">Paid</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span data-i18n="customerNameLabel">Customer Name</span>
+          <input type="text" id="customerName" placeholder="Ahmad Ali" />
+        </label>
+        <label class="field">
+          <span data-i18n="customerAddressLabel">Delivery Area / Notes</span>
+          <input type="text" id="customerAddress" placeholder="Amman - Abdoun" />
+        </label>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="section-header">
+        <h2 data-i18n="itemsTitle">Items / Services</h2>
+        <button type="button" id="addItemBtn" class="btn btn-small btn-primary" data-i18n="addItem">+ Add Item</button>
+      </div>
+
+      <div class="items-head">
+        <span data-i18n="colItem">Item &amp; Variant</span>
+        <span data-i18n="colQty">Qty</span>
+        <span data-i18n="colPrice">Price</span>
+        <span></span>
+      </div>
+      <div id="itemsContainer" class="items-list"></div>
+
+      <hr class="divider" />
+
+      <div class="grid-2">
+        <label class="field">
+          <span data-i18n="deliveryFeeLabel">Delivery Fee</span>
+          <input type="number" id="deliveryFee" min="0" step="0.5" value="0" />
+        </label>
+        <label class="field">
+          <span data-i18n="discountLabel">Discount</span>
+          <input type="number" id="discount" min="0" step="0.5" value="0" />
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span data-i18n="qrUrlLabel">QR Link (Instagram / WhatsApp)</span>
+          <input type="url" id="qrUrl" placeholder="https://instagram.com/yourshop" />
+        </label>
+        <label class="field">
+          <span data-i18n="promoLabel">Next-Order Promo (Optional)</span>
+          <input type="text" id="promoNote" placeholder="Use VIP10 for 10% off next order!" />
+        </label>
+      </div>
+
+      <div class="extras-row">
+        <label class="field grow">
+          <span data-i18n="footerNoteLabel">Thank You / Return Policy Note</span>
+          <input type="text" id="footerNote" placeholder="Thank you for supporting our small business!" />
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" id="showStamp" checked />
+          <span data-i18n="showStampLabel">Official Stamp</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Printable Invoice -->
+    <section class="preview-wrapper">
+      <article id="invoicePreview" class="invoice card tpl-modern">
+        <div class="invoice-accent-bar"></div>
+
+        <div class="invoice-top">
+          <div class="invoice-brand-block">
+            <img id="prevLogo" class="invoice-logo" alt="Shop logo" hidden />
+            <div>
+              <h2 id="prevShopName" class="invoice-shop">Your Shop Name</h2>
+              <p id="prevShopPhone" class="muted"></p>
+              <p id="prevPaymentInfo" class="payment-pill"></p>
+            </div>
+          </div>
+
+          <div class="invoice-meta">
+            <div class="meta-badges">
+              <span class="invoice-badge" data-i18n="invoiceHeading">INVOICE</span>
+              <span id="prevStatusBadge" class="status-badge status-cod">Cash on Delivery</span>
+            </div>
+            <p><strong data-i18n="invoiceNoShort">#</strong> <span id="prevInvoiceNo">INV-1001</span></p>
+            <p><strong data-i18n="dateShort">Date:</strong> <span id="prevInvoiceDate"></span></p>
+          </div>
+        </div>
+
+        <div class="bill-to">
+          <span class="label" data-i18n="billTo">Bill / Deliver To:</span>
+          <strong id="prevCustomerName">—</strong>
+          <p id="prevCustomerAddress" class="muted"></p>
+        </div>
+
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th data-i18n="colItem">Item</th>
+              <th class="num" data-i18n="colQty">Qty</th>
+              <th class="num" data-i18n="colPrice">Price</th>
+              <th class="num" data-i18n="colTotal">Total</th>
+            </tr>
+          </thead>
+          <tbody id="prevItemsBody"></tbody>
+        </table>
+
+        <div class="summary-row">
+          <div id="prevStamp" class="official-stamp" aria-hidden="true">VERIFIED</div>
+
+          <div class="totals-box">
+            <div class="total-row">
+              <span data-i18n="subtotal">Subtotal</span>
+              <span id="prevSubtotal">0.00</span>
+            </div>
+            <div class="total-row" id="prevDeliveryRow">
+              <span data-i18n="deliveryFeeLabel">Delivery Fee</span>
+              <span id="prevDelivery">0.00</span>
+            </div>
+            <div class="total-row discount-row" id="prevDiscountRow">
+              <span data-i18n="discountLabel">Discount</span>
+              <span id="prevDiscount">-0.00</span>
+            </div>
+            <div class="total-row grand-total">
+              <span data-i18n="grandTotal">Total Due</span>
+              <span id="prevGrandTotal">0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="prevPromoBox" class="promo-box" hidden>
+          <span class="promo-tag" data-i18n="promoTag">SPECIAL OFFER</span>
+          <p id="prevPromoText"></p>
+        </div>
+
+        <footer class="invoice-footer">
+          <div class="footer-text">
+            <p id="prevFooterNote"></p>
+            <small class="powered-by">FatoraKit</small>
+          </div>
+          <div id="prevQrBox" class="qr-box" hidden>
+            <img id="prevQrImg" alt="Scan QR" />
+            <span data-i18n="scanQr">Scan to follow / message</span>
+          </div>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
