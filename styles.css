@@ -185,6 +185,8 @@ html[dir="rtl"] body {
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 .topbar::-webkit-scrollbar { display: none; }
@@ -938,6 +940,8 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
   transform: rotate(-10deg);
   opacity: 0.3;
   user-select: none;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .paper-totals {
@@ -1284,6 +1288,12 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
     display: flex !important;
     flex-wrap: nowrap !important;
     flex-shrink: 0 !important;
+    scroll-snap-align: start;
+  }
+
+  .topbar {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 14px;
   }
 
   .template-pills {
@@ -1370,14 +1380,33 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
     gap: 12px;
   }
 
-  .item-row {
-    grid-template-columns: 1.5fr 0.8fr 1fr 34px;
-    gap: 6px;
-  }
-
   .item-row input, .item-note-input {
     font-size: 16px !important;
   }
+
+  .paper-stamp {
+    align-self: center;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .items-head-row {
+    display: none;
+  }
+
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    grid-template-areas:
+      "name name remove"
+      "qty price remove";
+    gap: 8px;
+  }
+
+  .item-row input:nth-child(1) { grid-area: name; }
+  .item-row input:nth-child(2) { grid-area: qty; }
+  .item-row input:nth-child(3) { grid-area: price; }
+  .item-row .remove-btn { grid-area: remove; }
 }
 
 /* ===================== PRINT ===================== */
