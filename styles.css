@@ -202,6 +202,64 @@ html[dir="rtl"] body {
   font-size: 0.82rem;
 }
 
+.mobile-view-tabs {
+  display: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.mobile-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mobile-tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .mobile-view-tabs {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .template-pills {
+    display: none !important;
+  }
+
+  /* Controlled visibility by active tab on mobile */
+  .workspace.show-preview-mode .editor-col {
+    display: none !important;
+  }
+
+  .workspace.show-preview-mode .preview-col {
+    display: flex !important;
+  }
+
+  .workspace.show-editor-mode .preview-col {
+    display: none !important;
+  }
+
+  .workspace.show-editor-mode .editor-col {
+    display: flex !important;
+  }
+}
+
 .mobile-template-row {
   display: none;
   margin-bottom: 16px;

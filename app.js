@@ -52,6 +52,8 @@ const I18N = {
     itemPH: 'Product or service name',
     itemNotePH: 'Variant (e.g. Size: M • Black)',
     copiedToast: '✓ WhatsApp summary copied!',
+    tabEditor: 'Edit',
+    tabPreview: 'Invoice',
     darkModeBtn: 'Dark Mode',
     lightModeBtn: 'Light Mode',
     langBtn: 'العربية',
@@ -112,6 +114,8 @@ const I18N = {
     itemPH: 'اسم المنتج أو الخدمة',
     itemNotePH: 'مواصفات (مثال: قياس M • أسود)',
     copiedToast: '✓ تم نسخ ملخص الواتساب!',
+    tabEditor: 'تعديل',
+    tabPreview: 'الفاتورة',
     darkModeBtn: 'الوضع الداكن',
     lightModeBtn: 'الوضع الفاتح',
     langBtn: 'English',
@@ -440,6 +444,28 @@ function init() {
     items=[{name:'',note:'',qty:1,price:0}];
     renderItems(); renderPreview(); save();
   });
+
+  // mobile tabs (Edit vs Invoice preview)
+  const tabEdit = $('tabShowEditor');
+  const tabPrev = $('tabShowPreview');
+  const ws = document.querySelector('.workspace');
+  if (ws) ws.classList.add('show-editor-mode');
+
+  if (tabEdit && tabPrev && ws) {
+    tabEdit.addEventListener('click', () => {
+      tabEdit.classList.add('active');
+      tabPrev.classList.remove('active');
+      ws.classList.remove('show-preview-mode');
+      ws.classList.add('show-editor-mode');
+    });
+    tabPrev.addEventListener('click', () => {
+      tabPrev.classList.add('active');
+      tabEdit.classList.remove('active');
+      ws.classList.remove('show-editor-mode');
+      ws.classList.add('show-preview-mode');
+      renderPreview();
+    });
+  }
 
   // theme / lang
   $('themeToggle').addEventListener('click', () => { setTheme(theme==='dark'?'light':'dark'); save(); });
