@@ -171,32 +171,56 @@ html[dir="rtl"] body {
 .topbar {
   background: var(--sidebar-bg);
   border-bottom: 1px solid rgba(255,255,255,0.05);
-  padding: 0 24px;
-  height: 60px;
+  padding: 0 16px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 100;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
+
+.topbar::-webkit-scrollbar { display: none; }
 
 [data-theme="light"] .topbar { background: #fff; border-bottom: 1px solid var(--border); }
 
-.topbar-left { display: flex; align-items: center; gap: 20px; }
-.topbar-right { display: flex; align-items: center; gap: 8px; }
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 
 .page-title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
 }
 
-.topbar-mobile-btn {
-  display: none;
+.template-pills {
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.topbar-tool-btn {
   padding: 6px 10px;
   font-weight: 700;
   font-size: 0.82rem;
@@ -1190,7 +1214,7 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
 @media (max-width: 768px) {
   body {
     flex-direction: column;
-    padding-bottom: env(safe-area-inset-bottom, 20px);
+    padding-bottom: 30px;
   }
 
   .sidebar {
@@ -1206,25 +1230,24 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
   .topbar {
     position: sticky;
     top: 0;
-    padding: env(safe-area-inset-top, 0) 16px 0;
-    height: calc(56px + env(safe-area-inset-top, 0));
+    padding: env(safe-area-inset-top, 6px) 12px 6px;
+    height: auto;
+    min-height: 54px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     z-index: 100;
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .template-pills {
+    display: flex !important;
   }
 
   .page-title {
-    font-size: 1.05rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    display: none; /* Hide title on small phones so all tabs fit seamlessly */
   }
 
   .workspace {
@@ -1234,76 +1257,17 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
     overflow: visible;
   }
 
+  /* BOTH editor and preview stay in normal flow on mobile */
   .editor-col {
-    padding: 16px;
+    display: flex !important;
+    padding: 14px;
     gap: 14px;
     border-inline-end: none;
     border-bottom: 1px solid var(--border);
   }
 
-  .panel {
-    border-radius: 16px;
-    padding: 18px 16px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-  }
-
-  .panel-header {
-    margin-bottom: 16px;
-  }
-
-  .panel-header h3 {
-    font-size: 0.95rem;
-    font-weight: 700;
-  }
-
-  /* Native Mobile Inputs */
-  .field-input {
-    font-size: 16px !important; /* Prevents auto-zoom on iOS */
-    padding: 12px 14px;
-    border-radius: 12px;
-  }
-
-  .field-label {
-    font-size: 0.76rem;
-    margin-bottom: 6px;
-  }
-
-  .inline-fields {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .three-col {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .item-group {
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-
-  .item-row {
-    grid-template-columns: 1.6fr 0.8fr 1fr 36px;
-    gap: 8px;
-  }
-
-  .item-row input, .item-note-input {
-    font-size: 16px !important;
-    padding: 10px 10px;
-    border-radius: 10px;
-  }
-
-  .remove-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-
-  /* Bottom Floating Preview */
   .preview-col {
+    display: flex !important;
     padding: 24px 14px 40px;
     background: var(--bg);
   }
@@ -1314,7 +1278,7 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
   }
 
   .paper {
-    border-radius: 16px;
+    border-radius: 14px;
   }
 
   .paper-header {
@@ -1339,11 +1303,6 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
     gap: 14px;
   }
 
-  .paper-stamp {
-    align-self: center;
-    transform: rotate(-4deg);
-  }
-
   .paper-totals {
     min-width: 100%;
     width: 100%;
@@ -1355,6 +1314,25 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
 
   .paper-footer {
     padding: 14px 16px 18px;
+  }
+
+  .inline-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .three-col {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .item-row {
+    grid-template-columns: 1.5fr 0.8fr 1fr 34px;
+    gap: 6px;
+  }
+
+  .item-row input, .item-note-input {
+    font-size: 16px !important;
   }
 }
 

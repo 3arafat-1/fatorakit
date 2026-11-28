@@ -359,27 +359,36 @@ function buildWA() {
   const shop    = $('shopName').value.trim() || d.defaultShopName;
   const inv     = $('invoiceNo').value.trim() || 'INV-1001';
   const customer= $('customerName').value.trim();
+  const address = $('customerAddress').value.trim();
   const payment = $('paymentInfo').value.trim();
   const promo   = $('promoNote').value.trim();
   const sv      = $('orderStatus').value;
   const stTxt   = {cod:d.statusCod,unpaid:d.statusUnpaid,paid:d.statusPaid}[sv];
   const {sub,del,disc,grand} = totals();
+
+  let paymentFormatted = null;
+  if (payment) {
+    paymentFormatted = isAr ? `💳 الدفع عبر CliQ: ${payment}` : `💳 Payment (CliQ Alias): ${payment}`;
+  }
+
   return [
-    `*${shop}* — ${isAr?'ملخص الطلب':'Order Summary'} (${inv})`,
-    customer ? `${isAr?'العميل':'Customer'}: ${customer}` : null,
-    `${isAr?'الحالة':'Status'}: ${stTxt}`,
-    '---',
+    `🧾 *${shop}*`,
+    `${isAr ? 'فاتورة رقم' : 'Invoice #'}: ${inv}`,
+    customer ? `${isAr ? '👤 العميل' : '👤 Customer'}: ${customer}` : null,
+    address ? `${isAr ? '📍 العنوان' : '📍 Delivery'}: ${address}` : null,
+    `${isAr ? '📌 حالة الدفع' : '📌 Payment Status'}: ${stTxt}`,
+    '------------------------------',
     ...items.filter(i=>i.name.trim()||i.price>0).map(i => {
       const nt = i.note?.trim() ? ` (${i.note.trim()})` : '';
-      return `• ${i.name||'Item'}${nt} × ${i.qty} = ${fmt(i.qty*i.price,cur)}`;
+      return `▫️ ${i.name||'Item'}${nt} × ${i.qty} = ${fmt(i.qty*i.price,cur)}`;
     }),
-    '---',
-    `${isAr?'المجموع الفرعي':'Subtotal'}: ${fmt(sub,cur)}`,
-    del>0  ? `${isAr?'التوصيل':'Delivery'}: ${fmt(del,cur)}`        : null,
-    disc>0 ? `${isAr?'الخصم':'Discount'}: -${fmt(disc,cur)}`        : null,
-    `*${isAr?'الإجمالي':'Total'}: ${fmt(grand,cur)}*`,
-    payment ? `\n${payment}` : null,
-    promo   ? `\n🎁 ${promo}` : null,
+    '------------------------------',
+    `${isAr ? 'المجموع الفرعي' : 'Subtotal'}: ${fmt(sub,cur)}`,
+    del>0  ? `${isAr ? 'رسوم التوصيل' : 'Delivery Fee'}: ${fmt(del,cur)}` : null,
+    disc>0 ? `${isAr ? 'الخصم' : 'Discount'}: -${fmt(disc,cur)}` : null,
+    `💰 *${isAr ? 'الإجمالي المستحق' : 'Total Due'}: ${fmt(grand,cur)}*`,
+    paymentFormatted ? `\n${paymentFormatted}` : null,
+    promo ? `\n🎁 ${isAr ? 'عرض خاص' : 'Special Offer'}: ${promo}` : null,
   ].filter(Boolean).join('\n');
 }
 
@@ -444,28 +453,6 @@ function init() {
     items=[{name:'',note:'',qty:1,price:0}];
     renderItems(); renderPreview(); save();
   });
-
-  // mobile tabs (Edit vs Invoice preview)
-  const tabEdit = $('tabShowEditor');
-  const tabPrev = $('tabShowPreview');
-  const ws = document.querySelector('.workspace');
-  if (ws) ws.classList.add('show-editor-mode');
-
-  if (tabEdit && tabPrev && ws) {
-    tabEdit.addEventListener('click', () => {
-      tabEdit.classList.add('active');
-      tabPrev.classList.remove('active');
-      ws.classList.remove('show-preview-mode');
-      ws.classList.add('show-editor-mode');
-    });
-    tabPrev.addEventListener('click', () => {
-      tabPrev.classList.add('active');
-      tabEdit.classList.remove('active');
-      ws.classList.remove('show-editor-mode');
-      ws.classList.add('show-preview-mode');
-      renderPreview();
-    });
-  }
 
   // theme / lang
   $('themeToggle').addEventListener('click', () => { setTheme(theme==='dark'?'light':'dark'); save(); });

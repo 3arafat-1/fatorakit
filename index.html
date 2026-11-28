@@ -59,17 +59,6 @@
     <header class="topbar no-print">
       <div class="topbar-left">
         <h2 class="page-title" data-i18n="pageTitle">New Invoice</h2>
-        <!-- Mobile View Toggle Switcher (Edit Form vs Live Invoice) -->
-        <div class="mobile-view-tabs no-print" id="mobileViewTabs">
-          <button type="button" class="mobile-tab-btn active" id="tabShowEditor">
-            <span>✏️</span>
-            <span data-i18n="tabEditor">Edit</span>
-          </button>
-          <button type="button" class="mobile-tab-btn" id="tabShowPreview">
-            <span>📄</span>
-            <span data-i18n="tabPreview">Invoice</span>
-          </button>
-        </div>
         <div class="template-pills" id="templatePills">
           <button type="button" class="tpl-pill active" data-tpl="modern" data-i18n="tplModern">Modern</button>
           <button type="button" class="tpl-pill" data-tpl="luxury" data-i18n="tplLuxury">Luxury</button>
@@ -77,10 +66,10 @@
         </div>
       </div>
       <div class="topbar-right">
-        <button type="button" id="topThemeToggle" class="btn btn-ghost topbar-mobile-btn" aria-label="Toggle Theme">
+        <button type="button" id="topThemeToggle" class="btn btn-ghost topbar-tool-btn" aria-label="Toggle Theme">
           <span class="theme-icon-slot">🌙</span>
         </button>
-        <button type="button" id="topLangToggle" class="btn btn-ghost topbar-mobile-btn" aria-label="Toggle Language">
+        <button type="button" id="topLangToggle" class="btn btn-ghost topbar-tool-btn" aria-label="Toggle Language">
           <span class="lang-text-slot">عربي</span>
         </button>
         <button type="button" id="copyWhatsappBtn" class="btn btn-ghost">
@@ -88,6 +77,11 @@
           <span data-i18n="copyWhatsapp">WhatsApp</span>
         </button>
         <button type="button" id="printBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span data-i18n="printPdf">Save PDF</span>
+        </button>
+      </div>
+    </header>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           <span data-i18n="printPdf">Save PDF</span>
         </button>
