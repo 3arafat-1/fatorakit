@@ -202,6 +202,36 @@ html[dir="rtl"] body {
   font-size: 0.82rem;
 }
 
+.mobile-template-row {
+  display: none;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-template-row .template-pills {
+  display: flex;
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  padding: 4px;
+  border-radius: 12px;
+  margin-top: 6px;
+}
+
+.mobile-template-row .tpl-pill {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  .mobile-template-row {
+    display: block;
+  }
+}
+
 @media (max-width: 768px) {
   .topbar-mobile-btn {
     display: inline-flex;
@@ -911,30 +941,130 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
 
 .paper-qr span { font-size: 0.65rem; color: #94a3b8; }
 
-/* === TEMPLATE: LUXURY === */
+/* === TEMPLATE: LUXURY (Distinct High-End Boutique Look) === */
 .paper.tpl-luxury {
-  border-radius: 2px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  background: var(--surface);
+  position: relative;
 }
 
-.paper.tpl-luxury .paper-accent { height: 3px; }
+.paper.tpl-luxury .paper-accent {
+  height: 4px;
+  background: linear-gradient(90deg, #d4af37, #f3e5ab, #d4af37);
+  animation: none;
+}
 
-html[dir="ltr"] .paper.tpl-luxury .paper-shop-name {
+.paper.tpl-luxury .paper-header {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  gap: 12px;
+}
+
+.paper.tpl-luxury .paper-brand {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.paper.tpl-luxury .paper-shop-name {
   font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dfba53;
+  margin-top: 4px;
+}
+
+html[dir="rtl"] .paper.tpl-luxury .paper-shop-name {
+  font-family: 'Cairo', serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.paper.tpl-luxury .paper-meta {
+  text-align: center;
+  width: 100%;
+}
+
+.paper.tpl-luxury .paper-badges {
+  align-items: center;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+
+.paper.tpl-luxury .paper-inv-badge {
+  background: transparent;
+  border: 1px solid #dfba53;
+  color: #dfba53;
+  letter-spacing: 0.15em;
+  padding: 4px 14px;
+}
+
+.paper.tpl-luxury .paper-meta-line {
+  justify-content: center;
+  letter-spacing: 0.04em;
 }
 
 .paper.tpl-luxury .paper-bill-to {
   background: transparent;
+  border-inline-start: none;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  border-inline-end: none;
   border-radius: 0;
-  border-inline-start-width: 2px;
+  text-align: center;
+  margin: 18px 24px;
+  padding: 12px 0;
+}
+
+.paper.tpl-luxury .paper-bill-label {
+  letter-spacing: 0.12em;
+  color: #dfba53;
+}
+
+.paper.tpl-luxury .paper-table {
+  border-collapse: collapse;
 }
 
 .paper.tpl-luxury .paper-table th {
   background: transparent;
-  border-bottom: 1.5px solid #0f172a;
-  color: #374151;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  color: #dfba53;
+  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
-.paper.tpl-luxury .paper-totals { background: transparent; }
+.paper.tpl-luxury .paper-table td {
+  border-bottom: 1px dashed var(--p-border);
+  padding: 13px 8px;
+}
+
+.paper.tpl-luxury .paper-totals {
+  background: transparent;
+}
+
+.paper.tpl-luxury .tot-row.grand {
+  border-top: 1px solid #dfba53;
+  color: #dfba53;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+}
+
+html[dir="rtl"] .paper.tpl-luxury .tot-row.grand {
+  font-family: 'Cairo', serif;
+}
+
+.paper.tpl-luxury .paper-stamp {
+  border-color: #dfba53;
+  color: #dfba53;
+  transform: rotate(0deg);
+}
 
 /* === TEMPLATE: RECEIPT === */
 .paper.tpl-receipt {
