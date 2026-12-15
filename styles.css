@@ -251,15 +251,38 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand { font-family: 'Cairo', serif; 
   .item-row input:nth-child(3) { grid-area: price; }
   .item-row .remove-btn { grid-area: remove; }
 }
+@page {
+  size: A4 portrait;
+  margin: 7mm;
+}
 @media print {
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; }
   :root, [data-theme="dark"], [data-theme="light"] { --p-bg: #ffffff !important; --p-text: #0f172a !important; --p-text-muted: #64748b !important; --p-border: #e2e8f0 !important; --p-subtle: #f8fafc !important; }
   .paper.tpl-luxury { --gold: #9a7218 !important; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
   .no-print, .sidebar, .editor-col { display: none !important; }
-  body, .app-shell, .workspace { display: block; background: #fff; }
-  .preview-col { padding: 0; background: #fff !important; display: block; }
-  .paper-stage { max-width: 100%; position: static; }
-  .paper { box-shadow: none; border-radius: 0; border: none; background: #ffffff !important; color: #0f172a !important; }
+  .app-shell, .workspace, .preview-col { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+  .paper-stage { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; position: static !important; }
+  .paper {
+    width: 100% !important; max-width: none !important; margin: 0 !important;
+    box-shadow: none !important; border-radius: 0 !important; border: 0 !important;
+    background: #fff !important; color: #0f172a !important;
+    animation: none !important; overflow: visible !important;
+    break-inside: auto; page-break-inside: auto;
+  }
   .paper-accent { background: var(--accent) !important; }
-  .paper::after { content: 'Made with FatoraKit · fatorakit.app'; position: fixed; bottom: 12px; inset-inline-end: 18px; font-size: 8.5pt; color: #94a3b8; font-family: 'Inter', sans-serif; letter-spacing: 0.03em; pointer-events: none; }
+  .paper-header { padding: 10px 16px 9px !important; gap: 10px !important; }
+  .paper-bill-to { margin: 9px 16px !important; padding: 8px 10px !important; }
+  .paper-table { width: calc(100% - 32px) !important; margin: 0 16px 9px !important; font-size: 9pt !important; }
+  .paper-table th, .paper-table td { padding: 5px 6px !important; }
+  .paper-summary { padding: 0 16px !important; margin: 0 0 9px !important; gap: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  .paper-totals { min-width: 190px !important; gap: 3px !important; }
+  .paper-promo { margin: 0 16px 9px !important; padding: 7px 10px !important; break-inside: avoid; page-break-inside: avoid; }
+  .paper-footer { padding: 9px 16px 10px !important; gap: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  .paper-footer-text { min-width: 0; }
+  .paper-footer-text p { margin-bottom: 2px !important; overflow-wrap: anywhere; }
+  .paper-qr { flex: 0 0 82px; break-inside: avoid; page-break-inside: avoid; }
+  .paper-qr canvas, .paper-qr img, #prevQrCanvas img { display: block !important; width: 72px !important; height: 72px !important; padding: 2px !important; }
+  #prevQrBox { break-inside: avoid; page-break-inside: avoid; }
+  .paper::after { content: 'Made with FatoraKit · fatorakit.app'; display: block; position: static; margin: 7px 16px 0; text-align: end; font-size: 7pt; color: #94a3b8; font-family: 'Inter', sans-serif; }
 }
