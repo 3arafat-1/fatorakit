@@ -49,24 +49,51 @@ function normalizeQrLink(raw) {
   try {
     const url = new URL(value);
     if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) return '';
+    // Instagram tracking parameters are not needed in a profile QR code.
+    if (url.hostname.toLowerCase().replace(/^www\./, '') === 'instagram.com') {
+      url.search = '';
+      url.hash = '';
+      if (!url.pathname.endsWith('/')) url.pathname += '/';
+    }
     return url.href;
   } catch {
     return '';
   }
 }
-function drawOfflineQr(canvas, text) {
-  if (!canvas) return;
-  canvas.innerHTML = '';
+function drawOfflineQr(host, text) {
+  if (!host) return;
+  host.innerHTML = '';
   const link = normalizeQrLink(text);
   if (!link || typeof QRCode === 'undefined') return;
-  new QRCode(canvas, {
+
+  // Render a compact QR, then add a standards-friendly white quiet zone.
+  const source = document.createElement('div');
+  new QRCode(source, {
     text: link,
-    width: 180,
-    height: 180,
-    colorDark: '#0f172a',
+    width: 200,
+    height: 200,
+    colorDark: '#000000',
     colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.M
   });
+  const sourceCanvas = source.querySelector('canvas');
+  if (!sourceCanvas) return;
+
+  const padded = document.createElement('canvas');
+  padded.width = 264;
+  padded.height = 264;
+  const ctx = padded.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, padded.width, padded.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sourceCanvas, 32, 32, 200, 200);
+
+  const image = document.createElement('img');
+  image.src = padded.toDataURL('image/png');
+  image.alt = 'Scannable QR code';
+  image.width = 264;
+  image.height = 264;
+  host.appendChild(image);
 }
 function setTheme(t) {
   theme = t; document.documentElement.setAttribute('data-theme', t);
@@ -284,19 +311,15 @@ function init() {
     try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
     const qrBox = $('prevQrBox');
     const qrHost = $('prevQrCanvas');
-    const qrCanvas = qrHost.querySelector('canvas');
-    const qrLibraryImage = qrHost.querySelector('img');
-    if (!qrBox.hidden && qrHost && (qrCanvas || qrLibraryImage)) {
-      let dataUrl = qrLibraryImage?.src || '';
-      if (!dataUrl && qrCanvas) {
-        try { dataUrl = qrCanvas.toDataURL('image/png'); } catch {}
-      }
+    const qrImage = qrHost.querySelector('img');
+    if (!qrBox.hidden && qrHost && qrImage) {
+      const dataUrl = qrImage.src;
       if (dataUrl) {
         const printImage = document.createElement('img');
         printImage.src = dataUrl;
         printImage.alt = 'QR code';
-        printImage.width = 180;
-        printImage.height = 180;
+        printImage.width = 264;
+        printImage.height = 264;
         printImage.style.cssText = 'display:block;width:72px;height:72px;object-fit:contain;background:#fff;';
         qrHost.replaceChildren(printImage);
         try { await printImage.decode(); } catch {}
