@@ -230,23 +230,28 @@ function buildWA() {
   const promo = $('showPromo').checked ? $('promoNote').value.trim() : '';
   const stTxt = { cod: d.statusCod, unpaid: d.statusUnpaid, paid: d.statusPaid }[$('orderStatus').value];
   const { sub, del, disc, grand } = totals();
+  const itemLines = items
+    .filter(i => i.name.trim() || i.price > 0)
+    .map(i => `  - ${i.name || (isAr ? 'صنف' : 'Item')}${i.note?.trim() ? ` (${i.note.trim()})` : ''} | ${i.qty} x ${fmt(i.price, cur)} = ${fmt(i.qty * i.price, cur)}`);
   const lines = [
-    shop,
+    `*${shop}*`,
     `${isAr ? 'رقم الفاتورة' : 'Invoice #'}: ${inv}`,
     customer ? `${isAr ? 'العميل' : 'Customer'}: ${customer}` : null,
     address ? `${isAr ? 'العنوان' : 'Delivery'}: ${address}` : null,
     `${isAr ? 'حالة الدفع' : 'Payment Status'}: ${stTxt}`,
+    '',
     '------------------------------',
-    ...items.filter(i => i.name.trim() || i.price > 0).map(i => `- ${i.name || (isAr ? 'صنف' : 'Item')}${i.note?.trim() ? ` (${i.note.trim()})` : ''} x ${i.qty} = ${fmt(i.qty * i.price, cur)}`),
+    `${isAr ? 'المنتجات' : 'ITEMS'}`,
+    ...itemLines,
     '------------------------------',
     `${isAr ? 'المجموع الفرعي' : 'Subtotal'}: ${fmt(sub, cur)}`,
-    del > 0 ? `${isAr ? 'رسوم التوصيل' : 'Delivery Fee'}: ${fmt(del, cur)}` : null,
+    del > 0 ? `${isAr ? 'التوصيل' : 'Delivery'}: ${fmt(del, cur)}` : null,
     disc > 0 ? `${isAr ? 'الخصم' : 'Discount'}: -${fmt(disc, cur)}` : null,
-    `${isAr ? 'الإجمالي المستحق' : 'TOTAL DUE'}: ${fmt(grand, cur)}`,
+    `*${isAr ? "الإجمالي المستحق" : "TOTAL DUE"}: ${fmt(grand, cur)}*`,
     payment ? `${isAr ? 'الدفع عبر CliQ' : 'CliQ Payment'}: ${payment}` : null,
     promo ? `${isAr ? 'عرض خاص' : 'Special Offer'}: ${promo}` : null
   ];
-  return lines.filter(Boolean).join('\\n');
+  return lines.filter(line => line !== null && line !== '').join('\\n');
 }
 function init() {
   $('invoiceDate').value = new Date().toISOString().slice(0, 10);
@@ -277,10 +282,28 @@ function init() {
     saveToHistory(false);
     renderPreview();
     try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
-    const qrImage = $('prevQrCanvas').querySelector('img');
-    if (qrImage && !qrImage.complete) {
-      try { await qrImage.decode(); } catch {}
+    const qrBox = $('prevQrBox');
+    const qrHost = $('prevQrCanvas');
+    const qrCanvas = qrHost.querySelector('canvas');
+    const qrLibraryImage = qrHost.querySelector('img');
+    if (!qrBox.hidden && qrHost && (qrCanvas || qrLibraryImage)) {
+      let dataUrl = qrLibraryImage?.src || '';
+      if (!dataUrl && qrCanvas) {
+        try { dataUrl = qrCanvas.toDataURL('image/png'); } catch {}
+      }
+      if (dataUrl) {
+        const printImage = document.createElement('img');
+        printImage.src = dataUrl;
+        printImage.alt = 'QR code';
+        printImage.width = 180;
+        printImage.height = 180;
+        printImage.style.cssText = 'display:block;width:72px;height:72px;object-fit:contain;background:#fff;';
+        qrHost.replaceChildren(printImage);
+        try { await printImage.decode(); } catch {}
+      }
     }
+    const restorePreview = () => renderPreview();
+    window.addEventListener('afterprint', restorePreview, { once: true });
     window.print();
   });
   $('copyWhatsappBtn').addEventListener('click', async () => { saveToHistory(false); try { await navigator.clipboard.writeText(buildWA()); toast(I18N[lang].copiedToast); } catch { alert(buildWA()); } });
