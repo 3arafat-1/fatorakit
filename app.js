@@ -7,12 +7,13 @@ const HISTORY_KEY = 'fatorakit_history_v1';
 const $ = id => document.getElementById(id);
 let lang = 'en', theme = 'dark', template = 'modern', color = '#2563eb', logoUrl = '';
 let items = [{ name: 'Custom Hoodie', note: 'Size: L • Black', qty: 1, price: 18 }];
+function createInvoiceNumber() { return `INV-${Date.now()}`; }
 let history = [];
 
 function fmt(n, cur) { return `${Number(n || 0).toFixed(2)} ${cur}`; }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2300); }
 function hexRgba(h, a) { const c = h.replace('#', ''); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; }
-function totals() { const sub = items.reduce((s, i) => s + i.qty * i.price, 0); const del = Math.max(0, +$('deliveryFee').value || 0); const disc = Math.max(0, +$('discount').value || 0); return { sub, del, disc, grand: Math.max(0, sub + del - disc) }; }
+function totals() { const sub = items.reduce((s, i) => s + i.qty * i.price, 0); const del = Math.max(0, +$('deliveryFee').value || 0); const disc = Math.min(sub, Math.max(0, +$('discount').value || 0)); return { sub, del, disc, grand: Math.max(0, sub + del - disc) }; }
 function normalizePhoneForWA(raw) {
   let digits = (raw || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -117,7 +118,7 @@ function saveToHistory(notify = false) {
   if (notify) toast(I18N[lang].savedHistoryToast);
 }
 function applyHistoryEntry(entry, asDuplicate = false) {
-  $('invoiceNo').value = asDuplicate ? `INV-${Math.floor(1000 + Math.random() * 9000)}` : entry.invoiceNo;
+  $('invoiceNo').value = asDuplicate ? createInvoiceNumber() : entry.invoiceNo;
   $('invoiceDate').value = asDuplicate ? new Date().toISOString().slice(0, 10) : entry.invoiceDate;
   $('orderStatus').value = entry.orderStatus || 'cod';
   $('customerName').value = entry.customerName || '';
