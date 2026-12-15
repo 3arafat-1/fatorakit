@@ -173,7 +173,8 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
 .paper-footer-text p { margin-bottom: 4px; color: var(--p-text-muted); }
 .paper-powered { opacity: 0.65; font-weight: 600; }
 .paper-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.paper-qr canvas, .paper-qr img { width: 64px; height: 64px; border: 1px solid var(--p-border); border-radius: 7px; padding: 3px; background: #fff; }
+.paper-qr canvas { display: none !important; }
+.paper-qr img { display: block; width: 64px; height: 64px; border: 1px solid var(--p-border); border-radius: 7px; padding: 3px; background: #fff; image-rendering: pixelated; }
 .paper-qr span { font-size: 0.65rem; color: var(--p-text-muted); }
 .paper.tpl-luxury { --gold: #b48a28; border-radius: 4px; border: 1px solid rgba(180, 138, 40, 0.45); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); background: var(--p-bg); position: relative; }
 :root:not([data-theme="light"]) .paper.tpl-luxury { --gold: #dfba53; }
@@ -282,7 +283,9 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand { font-family: 'Cairo', serif; 
   .paper-footer-text { min-width: 0; }
   .paper-footer-text p { margin-bottom: 2px !important; overflow-wrap: anywhere; }
   .paper-qr { flex: 0 0 82px; break-inside: avoid; page-break-inside: avoid; }
-  .paper-qr canvas, .paper-qr img, #prevQrCanvas img { display: block !important; width: 72px !important; height: 72px !important; padding: 2px !important; }
+  /* QRCode.js creates a hidden canvas plus a visible image. Print only the image. */
+  #prevQrCanvas canvas { display: none !important; }
+  #prevQrCanvas img { display: block !important; width: 72px !important; height: 72px !important; padding: 2px !important; image-rendering: pixelated; }
   #prevQrBox { break-inside: avoid; page-break-inside: avoid; }
   .paper::after { content: 'Made with FatoraKit · fatorakit.app'; display: block; position: static; margin: 7px 16px 0; text-align: end; font-size: 7pt; color: #94a3b8; font-family: 'Inter', sans-serif; }
 }
