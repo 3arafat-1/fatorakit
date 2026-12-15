@@ -41,12 +41,14 @@ function compressLogo(file, maxSize = 240) {
   });
 }
 function normalizeQrLink(raw) {
-  const value = (raw || '').trim();
+  let value = (raw || '').trim();
   if (!value) return '';
-  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  if (value.startsWith('@')) value = `https://www.instagram.com/${value.slice(1).replace(/^\/+|\/+$/g, '')}/`;
+  else if (/^(www\.)?instagram\.com\//i.test(value)) value = `https://${value}`;
+  else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = `https://${value}`;
   try {
-    const url = new URL(candidate);
-    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) return '';
     return url.href;
   } catch {
     return '';
