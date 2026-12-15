@@ -40,13 +40,27 @@ function compressLogo(file, maxSize = 240) {
     reader.readAsDataURL(file);
   });
 }
+function normalizeQrLink(raw) {
+  const value = (raw || '').trim();
+  if (!value) return '';
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(candidate);
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
 function drawOfflineQr(canvas, text) {
-  if (!canvas || !text || typeof QRCode === 'undefined') return;
+  if (!canvas) return;
   canvas.innerHTML = '';
+  const link = normalizeQrLink(text);
+  if (!link || typeof QRCode === 'undefined') return;
   new QRCode(canvas, {
-    text,
-    width: 120,
-    height: 120,
+    text: link,
+    width: 180,
+    height: 180,
     colorDark: '#0f172a',
     colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.M
@@ -198,8 +212,14 @@ function renderPreview() {
   const promoEnabled = $('showPromo').checked, promo = $('promoNote').value.trim();
   $('prevPromoText').textContent = promo;
   $('prevPromoBox').hidden = !promoEnabled || !promo;
-  const qrVal = $('qrUrl').value.trim();
-  if (qrVal) { drawOfflineQr($('prevQrCanvas'), qrVal); $('prevQrBox').hidden = false; } else { $('prevQrBox').hidden = true; }
+  const qrVal = normalizeQrLink($('qrUrl').value);
+  if (qrVal) {
+    $('prevQrBox').hidden = false;
+    drawOfflineQr($('prevQrCanvas'), qrVal);
+  } else {
+    $('prevQrCanvas').innerHTML = '';
+    $('prevQrBox').hidden = true;
+  }
 }
 function buildWA() {
   const cur = $('currency').value, d = I18N[lang], isAr = lang === 'ar';
@@ -208,21 +228,23 @@ function buildWA() {
   const promo = $('showPromo').checked ? $('promoNote').value.trim() : '';
   const stTxt = { cod: d.statusCod, unpaid: d.statusUnpaid, paid: d.statusPaid }[$('orderStatus').value];
   const { sub, del, disc, grand } = totals();
-  const paymentFormatted = payment ? (isAr ? `💳 الدفع عبر CliQ: ${payment}` : `💳 Payment (CliQ Alias): ${payment}`) : null;
-  return [
-    `🧾 *${shop}*`, `${isAr ? 'فاتورة رقم' : 'Invoice #'}: ${inv}`,
-    customer ? `${isAr ? '👤 العميل' : '👤 Customer'}: ${customer}` : null,
-    address ? `${isAr ? '📍 العنوان' : '📍 Delivery'}: ${address}` : null,
-    `${isAr ? '📌 حالة الدفع' : '📌 Payment Status'}: ${stTxt}`, '------------------------------',
-    ...items.filter(i => i.name.trim() || i.price > 0).map(i => `▫️ ${i.name || 'Item'}${i.note?.trim() ? ` (${i.note.trim()})` : ''} × ${i.qty} = ${fmt(i.qty * i.price, cur)}`),
+  const lines = [
+    shop,
+    `${isAr ? 'رقم الفاتورة' : 'Invoice #'}: ${inv}`,
+    customer ? `${isAr ? 'العميل' : 'Customer'}: ${customer}` : null,
+    address ? `${isAr ? 'العنوان' : 'Delivery'}: ${address}` : null,
+    `${isAr ? 'حالة الدفع' : 'Payment Status'}: ${stTxt}`,
+    '------------------------------',
+    ...items.filter(i => i.name.trim() || i.price > 0).map(i => `- ${i.name || (isAr ? 'صنف' : 'Item')}${i.note?.trim() ? ` (${i.note.trim()})` : ''} x ${i.qty} = ${fmt(i.qty * i.price, cur)}`),
     '------------------------------',
     `${isAr ? 'المجموع الفرعي' : 'Subtotal'}: ${fmt(sub, cur)}`,
     del > 0 ? `${isAr ? 'رسوم التوصيل' : 'Delivery Fee'}: ${fmt(del, cur)}` : null,
     disc > 0 ? `${isAr ? 'الخصم' : 'Discount'}: -${fmt(disc, cur)}` : null,
-    `💰 *${isAr ? 'الإجمالي المستحق' : 'Total Due'}: ${fmt(grand, cur)}*`,
-    paymentFormatted ? `\n${paymentFormatted}` : null,
-    promo ? `\n🎁 ${isAr ? 'عرض خاص' : 'Special Offer'}: ${promo}` : null,
-  ].filter(Boolean).join('\n');
+    `${isAr ? 'الإجمالي المستحق' : 'TOTAL DUE'}: ${fmt(grand, cur)}`,
+    payment ? `${isAr ? 'الدفع عبر CliQ' : 'CliQ Payment'}: ${payment}` : null,
+    promo ? `${isAr ? 'عرض خاص' : 'Special Offer'}: ${promo}` : null
+  ];
+  return lines.filter(Boolean).join('\\n');
 }
 function init() {
   $('invoiceDate').value = new Date().toISOString().slice(0, 10);
@@ -249,7 +271,16 @@ function init() {
   $('langToggle').addEventListener('click', () => { setLang(lang === 'en' ? 'ar' : 'en'); save(); });
   $('topThemeToggle').addEventListener('click', () => { setTheme(theme === 'dark' ? 'light' : 'dark'); save(); });
   $('topLangToggle').addEventListener('click', () => { setLang(lang === 'en' ? 'ar' : 'en'); save(); });
-  $('printBtn').addEventListener('click', () => { saveToHistory(false); window.print(); });
+  $('printBtn').addEventListener('click', async () => {
+    saveToHistory(false);
+    renderPreview();
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
+    const qrImage = $('prevQrCanvas').querySelector('img');
+    if (qrImage && !qrImage.complete) {
+      try { await qrImage.decode(); } catch {}
+    }
+    window.print();
+  });
   $('copyWhatsappBtn').addEventListener('click', async () => { saveToHistory(false); try { await navigator.clipboard.writeText(buildWA()); toast(I18N[lang].copiedToast); } catch { alert(buildWA()); } });
   $('sendWhatsappBtn').addEventListener('click', () => { saveToHistory(false); const msg = encodeURIComponent(buildWA()); const phone = normalizePhoneForWA($('customerPhone').value); window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer'); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
