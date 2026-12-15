@@ -173,6 +173,7 @@ html[dir="rtl"] .paper-badges { align-items: flex-start; }
 .paper-footer-text p { margin-bottom: 4px; color: var(--p-text-muted); }
 .paper-powered { opacity: 0.65; font-weight: 600; }
 .paper-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.paper-qr[hidden] { display: none !important; }
 .paper-qr canvas { display: none !important; }
 .paper-qr img { display: block; width: 64px; height: 64px; border: 1px solid var(--p-border); border-radius: 7px; padding: 3px; background: #fff; image-rendering: pixelated; }
 .paper-qr span { font-size: 0.65rem; color: var(--p-text-muted); }
@@ -283,7 +284,7 @@ html[dir="rtl"] .paper.tpl-luxury .tot-row.grand { font-family: 'Cairo', serif; 
   .paper-footer-text { min-width: 0; }
   .paper-footer-text p { margin-bottom: 2px !important; overflow-wrap: anywhere; }
   .paper-qr { flex: 0 0 82px; break-inside: avoid; page-break-inside: avoid; }
-  /* QRCode.js creates a hidden canvas plus a visible image. Print only the image. */
+  /* The print handler replaces the QR library's canvas/image pair with one self-contained PNG. */
   #prevQrCanvas canvas { display: none !important; }
   #prevQrCanvas img { display: block !important; width: 72px !important; height: 72px !important; padding: 2px !important; image-rendering: pixelated; }
   #prevQrBox { break-inside: avoid; page-break-inside: avoid; }
