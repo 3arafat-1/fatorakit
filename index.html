@@ -313,7 +313,7 @@
                 <small class="paper-powered">FatoraKit</small>
               </div>
               <div id="prevQrBox" class="paper-qr" hidden>
-                <canvas id="prevQrCanvas" width="120" height="120"></canvas>
+                <div id="prevQrCanvas" class="qr-code-canvas" role="img" aria-label="QR code"></div>
                 <span data-i18n="scanQr">Scan to follow</span>
               </div>
             </footer>
@@ -335,6 +335,7 @@
     </div>
   </div>
   <div id="toast" class="toast no-print"></div>
+  <script src="vendor/qrcode.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
