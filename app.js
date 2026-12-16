@@ -8,8 +8,15 @@ const $ = id => document.getElementById(id);
 let lang = 'en', theme = 'dark', template = 'modern', color = '#2563eb', logoUrl = '';
 let items = [{ name: 'Custom Hoodie', note: 'Size: L • Black', qty: 1, price: 18 }];
 let history = [];
+let qrCodeInstance = null;
 
 function fmt(n, cur) { return `${Number(n || 0).toFixed(2)} ${cur}`; }
+function localDateISO(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2300); }
 function hexRgba(h, a) { const c = h.replace('#', ''); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; }
 function totals() { const sub = items.reduce((s, i) => s + i.qty * i.price, 0); const del = Math.max(0, +$('deliveryFee').value || 0); const disc = Math.max(0, +$('discount').value || 0); return { sub, del, disc, grand: Math.max(0, sub + del - disc) }; }
@@ -38,34 +45,6 @@ function compressLogo(file, maxSize = 240) {
     };
     reader.readAsDataURL(file);
   });
-}
-function drawOfflineQr(canvas, text) {
-  if (!canvas || !text) return;
-  const size = 25, ctx = canvas.getContext('2d'), px = canvas.width, cell = px / (size + 2);
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, px, px); ctx.fillStyle = '#0f172a';
-  const grid = Array.from({ length: size }, () => Array(size).fill(null));
-  const placeFinder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
-      const rr = r0 + r, cc = c0 + c;
-      if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-      const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6);
-      const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-      grid[rr][cc] = inOuter || inInner ? 1 : 0;
-    }
-  };
-  placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
-  for (let i = 8; i < size - 8; i++) { grid[6][i] = i % 2 === 0 ? 1 : 0; grid[i][6] = i % 2 === 0 ? 1 : 0; }
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-  const bits = [];
-  for (let i = 0; i < text.length; i++) { const code = text.charCodeAt(i); for (let b = 7; b >= 0; b--) bits.push((code >> b) & 1); }
-  let idx = 0;
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if (grid[r][c] !== null) continue;
-    grid[r][c] = bits[idx % bits.length] ^ ((r * 3 + c * 5 + (hash >>> (idx % 16))) & 1);
-    idx++;
-  }
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) ctx.fillRect((c + 1) * cell, (r + 1) * cell, Math.ceil(cell), Math.ceil(cell));
 }
 function setTheme(t) {
   theme = t; document.documentElement.setAttribute('data-theme', t);
@@ -134,7 +113,7 @@ function saveToHistory(notify = false) {
 }
 function applyHistoryEntry(entry, asDuplicate = false) {
   $('invoiceNo').value = asDuplicate ? `INV-${Math.floor(1000 + Math.random() * 9000)}` : entry.invoiceNo;
-  $('invoiceDate').value = asDuplicate ? new Date().toISOString().slice(0, 10) : entry.invoiceDate;
+  $('invoiceDate').value = asDuplicate ? localDateISO() : entry.invoiceDate;
   $('orderStatus').value = entry.orderStatus || 'cod';
   $('customerName').value = entry.customerName || '';
   $('customerPhone').value = entry.customerPhone || '';
@@ -214,7 +193,34 @@ function renderPreview() {
   $('prevPromoText').textContent = promo;
   $('prevPromoBox').hidden = !promoEnabled || !promo;
   const qrVal = $('qrUrl').value.trim();
-  if (qrVal) { drawOfflineQr($('prevQrCanvas'), qrVal); $('prevQrBox').hidden = false; } else { $('prevQrBox').hidden = true; }
+  const qrTarget = $('prevQrCanvas');
+  if (qrVal) {
+    try {
+      if (!qrCodeInstance) {
+        qrCodeInstance = new QRCode(qrTarget, {
+          text: qrVal,
+          width: 120,
+          height: 120,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        qrCodeInstance.clear();
+        qrCodeInstance.makeCode(qrVal);
+      }
+      $('prevQrBox').hidden = false;
+    } catch (error) {
+      qrTarget.innerHTML = '';
+      qrCodeInstance = null;
+      $('prevQrBox').hidden = true;
+      console.error('Unable to generate QR code:', error);
+    }
+  } else {
+    if (qrCodeInstance) qrCodeInstance.clear();
+    qrCodeInstance = null;
+    $('prevQrBox').hidden = true;
+  }
 }
 function buildWA() {
   const cur = $('currency').value, d = I18N[lang], isAr = lang === 'ar';
@@ -240,7 +246,7 @@ function buildWA() {
   ].filter(Boolean).join('\n');
 }
 function init() {
-  $('invoiceDate').value = new Date().toISOString().slice(0, 10);
+  $('invoiceDate').value = localDateISO();
   $('invoiceNo').value = `INV-${Math.floor(1000 + Math.random() * 9000)}`;
   load(); loadHistory(); setTheme(theme); setColor(color); setTemplate(template); setLogo(logoUrl); setLang(lang);
   ['shopName', 'shopPhone', 'paymentInfo', 'currency', 'invoiceNo', 'invoiceDate', 'orderStatus', 'customerName', 'customerPhone', 'customerAddress', 'deliveryFee', 'discount', 'qrUrl', 'promoNote', 'footerNote'].forEach(id => $(id).addEventListener('input', () => { save(); renderPreview(); }));
